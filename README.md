@@ -11,6 +11,7 @@
 | **Served path** | `APK:Softapps/GAMES/GAME.dragon/index.html` |
 | **On disk** | `PODS/POD.THIN/Softapps/GAMES/GAME.dragon/` (its own git repo, a submodule of the Softapps tree) |
 | **Code** | `index.html` — inline CSS and script, no build, no dependencies, no network calls |
+| **Wiki** | [Documentation/README.md](Documentation/README.md) — principles, architecture, delivery |
 
 ---
 
@@ -21,17 +22,18 @@ Everything below is in `index.html`.
 - **Arena.** A `<canvas>` with a 400×400 drawing buffer, scaled by CSS to the container width
   (max 600 px), with a 40 px grid.
 - **Player.** A pixel figure drawn with `fillRect` (black hat, blonde hair, black shirt, blue
-  trousers, Rubik's-cube shoes). It walks toward the last pointer position at 4 px per frame
-  and is clamped to the arena.
+  trousers, Rubik's-cube shoes). It walks toward the last pointer position at 240 px per second
+  and is clamped to the arena. Its 30×55 hit box is exactly what is drawn, hat to shoes.
 - **Input.** Pointer events (`pointerdown`, and `pointermove` while a button or finger is down),
   so mouse, pen and touch all work. `touch-action: none` stops the page panning under a drag;
   pointer coordinates are rescaled from CSS size to the 400×400 buffer.
-- **Boxes.** Each animation frame has a 2 % chance to spawn a 25 px box of a random element at a
-  random spot. A box lives 350 frames.
+- **Boxes.** 25 px boxes of a random element spawn at random spots, about 1.2 a second (a Poisson
+  process), and each lives 5.83 seconds.
 - **Catching.** Walking into a box removes it, adds one to the total and to that element's
   inventory row (`<symbol> Dragon xN`).
 
-The loop is `requestAnimationFrame`, so all timings are per frame. There is no score saving, no
+The loop is `requestAnimationFrame`, but every rate is per second (`dt` from rAF's timestamp), so the
+game plays the same at 60 Hz and 120 Hz. There is no score saving, no
 restart button (reload to restart) and no end condition. The page neither publishes nor
 subscribes on the bus; the `topic` in `display.json` (`APK.audio/Gui/Display/Games_Dragon`) is
 the launcher's address for the tile.
@@ -43,15 +45,14 @@ the launcher's address for the tile.
 No build step: open `index.html` in a browser, or serve the folder
 (`python3 -m http.server 8000`, then `http://localhost:8000/index.html`).
 
-In the bench the page is served from the images that bake `PODS/POD.THIN/Softapps`
-(`WEB.Frontend-Assets` and the Storage-Portal on :8080); an edit reaches them only after
-`PODS/POD.manager/MANAGER.Docktor/K8/up-stack.sh WEB.Frontend-Assets` and
-`… up-stack.sh DATABASE.server.SQL`.
+In the bench the page is served from the web-static image (`WEB.Frontend-Assets`); an edit
+reaches it only after `PODS/POD.manager/MANAGER.Docktor/K8/up-stack.sh WEB.Frontend-Assets`. See
+[Delivery](Documentation/🌍Publishing/DELIVERY.md).
 
 ## Test it
 
-There are no automated tests in this repo. It loaded and ran without page errors in headless
-Chrome on 2026-10-30.
+There are no automated tests in this repo. The headless-Chrome checks run on 2026-10-30 are listed
+in [Delivery](Documentation/🌍Publishing/DELIVERY.md).
 
 ---
 
@@ -68,6 +69,8 @@ What this page actually does, in the ecosystem's vocabulary
   version could not be played on the desktop it was written on.
 - **Layout scales; logic stays in one coordinate system.** CSS sizes the canvas to its container,
   and `getPointerPos()` maps back into the fixed 400×400 buffer the game logic uses.
+- **Time is seconds, not frames.** `update(now)` derives `dt`; `BOX_LIFE_S` and `SPAWNS_PER_S` are
+  the old per-frame rates at 60 Hz. Full list: [PRINCIPLES.md](Documentation/🏛Philosophy/PRINCIPLES.md).
 - **Comments say why.** The reverse loops in `drawBoxes()` and `detectCollisions()` carry the bug
   they fixed (splicing inside `forEach` skipped the next box).
 
@@ -75,10 +78,6 @@ What this page actually does, in the ecosystem's vocabulary
 
 Known defects, present tense, in `index.html`:
 
-- The player is drawn 50 px tall (shoes at `this.y + 45`, 5 px high) but `player.height` is 45,
-  so the shoes overhang the arena by 5 px at the bottom wall and are not part of the hit box.
-- Speed (4 px/frame), spawn chance (2 %/frame) and box life (350 frames) are per frame, so the
-  game runs twice as fast on a 120 Hz display as on a 60 Hz one.
 - The viewport meta sets `maximum-scale=1.0, user-scalable=no`, which blocks pinch zoom.
 - Soft Apps golden rule 9 (dark/light/high-contrast themes): colours are literal hex values, one
   dark look only.
