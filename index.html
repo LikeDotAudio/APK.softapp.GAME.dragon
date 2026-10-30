@@ -113,57 +113,64 @@
             x: canvas.width / 2,
             y: canvas.height / 2,
             width: 30,
-            height: 45,
-            speed: 4,
+            height: 55,
+            speed: 240, // px per second
             targetX: canvas.width / 2,
             targetY: canvas.height / 2,
             isMoving: false,
             
+            /* The sprite spans 55 px: the hat's crown starts 5 px above the head
+               and the shoes end 50 px below it. The hit box used to be the 45 px
+               from head to the top of the shoes, so you could stand on a box
+               with your feet and not collect it. Everything is drawn from
+               `y = y + 5` so the box and the drawing are the same 55 px. */
             draw: function() {
+                const y = this.y + 5;
                 // Head (Blonde Hair)
                 ctx.fillStyle = '#f1c40f'; // Blonde
-                ctx.fillRect(this.x + 5, this.y, 20, 15);
+                ctx.fillRect(this.x + 5, y, 20, 15);
                 
                 // Black Hat
                 ctx.fillStyle = '#111'; // Black
-                ctx.fillRect(this.x + 3, this.y - 5, 24, 10);
-                ctx.fillRect(this.x + 15, this.y + 5, 15, 3); // brim
+                ctx.fillRect(this.x + 3, y - 5, 24, 10);
+                ctx.fillRect(this.x + 15, y + 5, 15, 3); // brim
                 
                 // Face
                 ctx.fillStyle = '#ffdbac';
-                ctx.fillRect(this.x + 7, this.y + 10, 16, 10);
+                ctx.fillRect(this.x + 7, y + 10, 16, 10);
 
                 // Body (Black Shirt)
                 ctx.fillStyle = '#111';
-                ctx.fillRect(this.x, this.y + 20, 30, 15);
+                ctx.fillRect(this.x, y + 20, 30, 15);
 
                 // Pants (Blue with white specks for Nike logos)
                 ctx.fillStyle = '#2980b9'; // Blue
-                ctx.fillRect(this.x, this.y + 35, 30, 10);
+                ctx.fillRect(this.x, y + 35, 30, 10);
                 ctx.fillStyle = 'white';
-                ctx.fillRect(this.x + 5, this.y + 38, 3, 2);
-                ctx.fillRect(this.x + 20, this.y + 40, 3, 2);
+                ctx.fillRect(this.x + 5, y + 38, 3, 2);
+                ctx.fillRect(this.x + 20, y + 40, 3, 2);
 
                 // Shoes (Rubik's cube colors)
                 ctx.fillStyle = '#e74c3c'; // Red
-                ctx.fillRect(this.x, this.y + 45, 12, 5);
+                ctx.fillRect(this.x, y + 45, 12, 5);
                 ctx.fillStyle = '#f1c40f'; // Yellow
-                ctx.fillRect(this.x + 3, this.y + 45, 5, 5);
+                ctx.fillRect(this.x + 3, y + 45, 5, 5);
                 ctx.fillStyle = '#2ecc71'; // Green
-                ctx.fillRect(this.x + 18, this.y + 45, 12, 5);
+                ctx.fillRect(this.x + 18, y + 45, 12, 5);
                 ctx.fillStyle = '#3498db'; // Blue
-                ctx.fillRect(this.x + 21, this.y + 45, 5, 5);
+                ctx.fillRect(this.x + 21, y + 45, 5, 5);
             },
             
-            update: function() {
+            update: function(dt) {
                 if (this.isMoving) {
                     const dx = this.targetX - (this.x + this.width / 2);
                     const dy = this.targetY - (this.y + this.height / 2);
                     const distance = Math.sqrt(dx * dx + dy * dy);
 
-                    if (distance > this.speed) {
-                        this.x += (dx / distance) * this.speed;
-                        this.y += (dy / distance) * this.speed;
+                    const step = this.speed * dt; // px this frame
+                    if (distance > step) {
+                        this.x += (dx / distance) * step;
+                        this.y += (dy / distance) * step;
                     } else {
                         this.x = this.targetX - this.width / 2;
                         this.y = this.targetY - this.height / 2;
@@ -187,11 +194,18 @@
             const y = Math.random() * (canvas.height - size);
             const element = elements[Math.floor(Math.random() * elements.length)];
             
-            // Adjusted timer so they stay slightly longer on mobile
-            boxes.push({ x, y, size, element, timer: 350 }); 
+            // Seconds left on the floor (was 350 frames: ~5.8 s at 60 Hz, ~2.9 s at 120 Hz).
+            boxes.push({ x, y, size, element, timer: BOX_LIFE_S }); 
         }
 
-        function drawBoxes() {
+        /* EVERYTHING IS PER SECOND, NOT PER FRAME. Speed, spawn chance and box
+           life were all counted in animation frames, so on a 120 Hz screen the
+           player ran twice as fast, boxes came twice as often and vanished in
+           half the time. The rates below are the old per-frame ones at 60 Hz. */
+        const BOX_LIFE_S = 350 / 60;
+        const SPAWNS_PER_S = 0.02 * 60;
+
+        function drawBoxes(dt) {
             // Backwards, because the loop splices: forEach re-indexes under itself,
             // so removing box i made the loop skip box i+1 -- one expired box in
             // every adjacent pair survived a frame longer than it should have.
@@ -212,7 +226,7 @@
                 ctx.textBaseline = 'middle';
                 ctx.fillText(box.element.symbol, box.x + box.size / 2, box.y + box.size / 2);
 
-                box.timer--;
+                box.timer -= dt;
                 if (box.timer <= 0) {
                     boxes.splice(index, 1);
                 }
@@ -301,17 +315,22 @@
         // preventDefault alone cannot, because pointermove is not cancellable.
         canvas.style.touchAction = 'none';
 
-        // Main Game Loop
-        function update() {
+        // Main Game Loop. `now` is rAF's timestamp; dt is seconds since the last
+        // frame, capped so a backgrounded tab does not teleport the player.
+        let last = null;
+        function update(now) {
+            const dt = last === null ? 0 : Math.min(0.1, (now - last) / 1000);
+            last = now;
             ctx.clearRect(0, 0, canvas.width, canvas.height);
             drawFloorGrid();
             
-            if (Math.random() < 0.02) {
+            // A Poisson spawn at SPAWNS_PER_S, whatever the frame rate.
+            if (Math.random() < 1 - Math.exp(-SPAWNS_PER_S * dt)) {
                 spawnBox();
             }
 
-            drawBoxes();
-            player.update();
+            drawBoxes(dt);
+            player.update(dt);
             player.draw();
             detectCollisions();
 
@@ -319,7 +338,7 @@
         }
 
         // Start the game
-        update();
+        requestAnimationFrame(update);
     </script>
 </body>
 </html>
