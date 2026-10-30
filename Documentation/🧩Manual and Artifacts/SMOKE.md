@@ -13,4 +13,4 @@ Is `GAME.dragon` deployed? Written by `.apk.scripts/smoke.py` from the module's 
 
 Re-run: `python3 .apk.scripts/smoke.py PODS/POD.THIN/Softapps/GAMES/GAME.dragon`
 
-<!-- smoke:sig daeca919b4a4 since 2026-10-30 12:51 EDT -->
+<!-- smoke:sig 6b1b81dabe00 since 2026-10-30 12:51 EDT -->
