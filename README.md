@@ -82,3 +82,7 @@ Known defects, present tense, in `index.html`:
 - The viewport meta sets `maximum-scale=1.0, user-scalable=no`, which blocks pinch zoom.
 - Soft Apps golden rule 9 (dark/light/high-contrast themes): colours are literal hex values, one
   dark look only.
+
+<!-- wiki:smoke -->
+**Smoke test** — ✅ PASS 2/2 since 2026-10-30 12:51 EDT — [results](Documentation/%F0%9F%A7%A9Manual%20and%20Artifacts/SMOKE.md)
+<!-- /wiki:smoke -->
