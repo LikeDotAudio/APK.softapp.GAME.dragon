@@ -9,7 +9,7 @@ What `index.html` holds itself to, each pointed at the code that keeps it. Ecosy
 * **One input path for every pointer.** `handlePointer()` (`index.html:300`) serves mouse, pen and touch through Pointer Events; `getPointerPos()` maps CSS pixels back into the fixed 400×400 buffer.
 * **Splice backwards.** `ageBoxes()` and `detectCollisions()` loop from the end, so removing a box never skips its neighbour (the comments say which bug that fixed).
 * **Rules are pure and tested.** `touches()` and `ageBoxes()` take plain objects; `node --test` (`test/rules.test.js`) runs them out of the page's own script.
-* **Colours by role, light and dark.** Every page colour is a `:root` role token, with a light set under `prefers-color-scheme: light` (golden rules 3, 9).
+* **Colours by role, from the house palette, light and dark.** The page links `/FrontEnd/shared/apk-palette.css` and reads its tier-2 roles; its own `:root` adds only the frame, shadow and play-field (golden rules 3, 9).
 * **One file, no dependencies, off the bus** (law 1): drawn with `fillRect`/`fillText`, system fonts, `display.json` only.
 
 ## Broken, said plainly

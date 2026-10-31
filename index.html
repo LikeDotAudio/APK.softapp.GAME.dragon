@@ -4,32 +4,22 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Dragon Tycoon: Mobile Mastery</title>
+    <!-- The house palette: tier 1 colours and the tier 2 roles this page reads
+         (--surface, --surface-raised, --text, --text-muted, --border), dark by
+         default, light under prefers-color-scheme. Served by WEB.Frontend-Assets. -->
+    <link rel="stylesheet" href="/FrontEnd/shared/apk-palette.css">
     <style>
-        /* The page's colours BY ROLE, in two tiers: these role tokens are all the
-           rules below use, and each one is a literal in exactly one place per
-           theme. The game's own art (the sky, the player, the element colours)
-           is drawn on the canvas and is not themed. Dark is the default; a
-           light-scheme browser or OS gets the light set. */
+        /* The page reads the shared roles above and adds only what is its own:
+           the canvas frame, the shadow, and the sky behind the art. The game's
+           art (sky, player, element colours) is drawn on the canvas and is not
+           themed. */
         :root {
-            --surface: #2c3e50;
-            --surface-raised: #34495e;
-            --text: #ffffff;
-            --text-muted: #bdc3c7;
-            --border: #7f8c8d;
-            --frame: #bdc3c7;
+            --frame: var(--text-muted);
             --shadow: rgba(0, 0, 0, 0.5);
             --play-field: #87CEEB; /* sky blue: the canvas behind the art */
         }
         @media (prefers-color-scheme: light) {
-            :root {
-                --surface: #eef2f5;
-                --surface-raised: #ffffff;
-                --text: #1e2a36;
-                --text-muted: #55636f;
-                --border: #b7c2cc;
-                --frame: #7f8c8d;
-                --shadow: rgba(0, 0, 0, 0.18);
-            }
+            :root { --shadow: rgba(0, 0, 0, 0.18); }
         }
         body {
             margin: 0;

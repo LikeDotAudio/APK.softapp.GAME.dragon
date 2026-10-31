@@ -59,9 +59,11 @@ test('box life is seconds, not frames', () => {
     assert.equal(list.length, 0);
 });
 
-test('page colours go through the role tokens, with a light set', () => {
+test('page colours: the shared palette, plus this page\'s own roles only', () => {
+    assert.match(html, /<link rel="stylesheet" href="\/FrontEnd\/shared\/apk-palette\.css">/);
     const css = html.match(/<style>([\s\S]*?)<\/style>/)[1];
     const rules = css.replace(/:root\s*\{[^}]*\}/g, '').replace(/@media[^{]*\{\s*\}/g, '');
     assert.doesNotMatch(rules, /#[0-9a-f]{3,6}\b/i, 'a literal colour outside :root');
-    assert.match(css, /prefers-color-scheme:\s*light/);
+    for (const shared of ['--surface:', '--surface-raised:', '--text:', '--text-muted:', '--border:'])
+        assert.ok(!css.includes(shared), `redefines the shared ${shared}`);
 });

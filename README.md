@@ -54,7 +54,7 @@ reaches it only after `PODS/POD.manager/MANAGER.Docktor/K8/up-stack.sh WEB.Front
 `node --test` in this folder (Node 18+, no dependencies). `test/rules.test.js` takes the inline
 script out of `index.html`, runs it in a `vm` against a stub DOM and checks the pure rules
 `touches()` (the collision box) and `ageBoxes()` (box lifetime, adjacent expiries), and that the
-page's colours go through the role tokens. The headless-Chrome checks run on 2026-10-30 are listed
+page takes its colours from the shared palette. The headless-Chrome checks run on 2026-10-30 are listed
 in [Delivery](Documentation/🌍Publishing/DELIVERY.md).
 
 ---
@@ -78,9 +78,11 @@ What this page actually does, in the ecosystem's vocabulary
   they fixed (splicing inside `forEach` skipped the next box).
 - **Rules apart from drawing.** `touches()` and `ageBoxes()` take plain objects and touch no canvas,
   so they are tested on their own.
-- **Colours by role.** The page chrome reads `--surface`, `--surface-raised`, `--text`,
-  `--text-muted`, `--border`, `--frame`, `--shadow`, `--play-field` from `:root`, with a light set
-  under `prefers-color-scheme: light`. The canvas art keeps its own colours.
+- **Colours by role, from the house palette.** The page links `/FrontEnd/shared/apk-palette.css`
+  (WEB.Frontend-Assets) and reads its tier-2 roles `--surface`, `--surface-raised`, `--text`,
+  `--text-muted`, `--border`, dark by default and light under `prefers-color-scheme`. It adds only
+  its own `--frame`, `--shadow` and `--play-field`. The canvas art keeps its own colours. Opened
+  from disk the palette is absent and the chrome falls back to browser defaults.
 
 ## Loose ends
 
