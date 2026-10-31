@@ -51,7 +51,10 @@ reaches it only after `PODS/POD.manager/MANAGER.Docktor/K8/up-stack.sh WEB.Front
 
 ## Test it
 
-There are no automated tests in this repo. The headless-Chrome checks run on 2026-10-30 are listed
+`node --test` in this folder (Node 18+, no dependencies). `test/rules.test.js` takes the inline
+script out of `index.html`, runs it in a `vm` against a stub DOM and checks the pure rules
+`touches()` (the collision box) and `ageBoxes()` (box lifetime, adjacent expiries), and that the
+page's colours go through the role tokens. The headless-Chrome checks run on 2026-10-30 are listed
 in [Delivery](Documentation/🌍Publishing/DELIVERY.md).
 
 ---
@@ -71,16 +74,20 @@ What this page actually does, in the ecosystem's vocabulary
   and `getPointerPos()` maps back into the fixed 400×400 buffer the game logic uses.
 - **Time is seconds, not frames.** `update(now)` derives `dt`; `BOX_LIFE_S` and `SPAWNS_PER_S` are
   the old per-frame rates at 60 Hz. Full list: [PRINCIPLES.md](Documentation/🏛Philosophy/PRINCIPLES.md).
-- **Comments say why.** The reverse loops in `drawBoxes()` and `detectCollisions()` carry the bug
+- **Comments say why.** The reverse loops in `ageBoxes()` and `detectCollisions()` carry the bug
   they fixed (splicing inside `forEach` skipped the next box).
+- **Rules apart from drawing.** `touches()` and `ageBoxes()` take plain objects and touch no canvas,
+  so they are tested on their own.
+- **Colours by role.** The page chrome reads `--surface`, `--surface-raised`, `--text`,
+  `--text-muted`, `--border`, `--frame`, `--shadow`, `--play-field` from `:root`, with a light set
+  under `prefers-color-scheme: light`. The canvas art keeps its own colours.
 
 ## Loose ends
 
 Known defects, present tense, in `index.html`:
 
 - The viewport meta sets `maximum-scale=1.0, user-scalable=no`, which blocks pinch zoom.
-- Soft Apps golden rule 9 (dark/light/high-contrast themes): colours are literal hex values, one
-  dark look only.
+- Soft Apps golden rule 9: dark and light follow the browser; there is no high-contrast set.
 
 <!-- wiki:smoke -->
 **Smoke test** — ✅ PASS 2/2 since 2026-10-30 12:51 EDT — [results](Documentation/%F0%9F%A7%A9Manual%20and%20Artifacts/SMOKE.md)

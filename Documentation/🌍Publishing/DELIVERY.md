@@ -4,7 +4,7 @@ How `GAME.dragon` is built, checked and shipped, and where it lands.
 
 ## Build and check
 
-There is no build: `index.html` and `display.json` are served as they sit in the repo. There is no CI workflow and no test suite in this repo. The check used on 2026-10-30 was a scripted headless-Chrome run (Chrome DevTools Protocol) of the page, asserting on the DOM and on page errors:
+There is no build: `index.html` and `display.json` are served as they sit in the repo. There is no CI workflow; the unit tests are `node --test` in this folder (`test/rules.test.js`). The check used on 2026-10-30 was a scripted headless-Chrome run (Chrome DevTools Protocol) of the page, asserting on the DOM and on page errors:
 
 * driving `player.update(1/hz)` for one second moves the player 240 px at 60 Hz and at 120 Hz; the expected spawn rate is 1.19/s at both; box life 5.83 s; hit box 55 px;
 * left running 1.5 s the page has boxes on the floor and no page errors.
@@ -19,5 +19,12 @@ There is no public live URL: no workflow publishes this repo to a site.
 
 ## Not automated
 
-* No tests and no CI: the headless-Chrome check above is run by hand.
+* No CI: `node --test` and the headless-Chrome check above are run by hand.
 * Pushing, bumping the parent pointers and rebuilding the web-static image are manual steps.
+
+## Delivered from the 2026-10-30 audit
+
+GAME.dragon is a softapp tile in the APK:OS Launch Pad (Games → Arcade), served from the web-static image.
+
+- **Manifest `topic`** — Kept by design: `APK.audio/Gui/Display/Games_Dragon` is the shell's window address (OsApi `server.py` defaults it when absent; the desktop card shows it as the topic chip), not a bus channel the page owes anyone. README already says so; ARCHITECTURE.md now explains it.
+- **Pure, tested rules** — `touches(player, box)` and `ageBoxes(list, dt)` lifted out of `detectCollisions()`/`drawBoxes()` in `index.html` (the page stays one file); `test/rules.test.js` (`node --test`, 6 cases) runs the page's inline script in a `vm` with a stub DOM and checks overlap/edge cases, the 55 px hit box, adjacent expiries and the 5.83 s life. 6/6 pass.
