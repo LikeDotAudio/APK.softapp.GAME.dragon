@@ -105,7 +105,12 @@
         </div>
     </div>
 
+    <!-- THE ONE SOFTAPP CLIENT (vendored): the ? help panel (F1) and the
+         what-happened / why / do-this card when the canvas cannot draw. -->
+    <script src="vendor/apk-contracts/apk-contracts.global.js"></script>
+    <script src="vendor/apk-softapp/apk-softapp.js"></script>
     <script>
+        const SDK = typeof window !== 'undefined' ? window.APKSoftapp : undefined;
         const canvas = document.getElementById('gameCanvas');
         const ctx = canvas.getContext('2d');
         const scoreElement = document.getElementById('score');
@@ -362,8 +367,31 @@
             requestAnimationFrame(update);
         }
 
-        // Start the game
-        requestAnimationFrame(update);
+        /* What the page takes in, puts out and lets you do: the ? button (F1). */
+        if (SDK && SDK.describe) SDK.describe({
+            name: 'Dragon Tycoon',
+            does: 'Walk a 400×400 arena collecting elemental dragon boxes before they vanish (about 6 s each).',
+            inputs: [
+                { name: 'Where to walk', from: 'a click, pen or finger on the arena (mouse, pen and touch alike)' },
+            ],
+            outputs: [
+                { name: 'Arena', to: 'the canvas: you, and the boxes waiting to be caught' },
+                { name: 'Inventory', to: 'the panel under the arena: a count per element and the total; this session only, nothing is saved' },
+            ],
+            controls: [
+                { name: 'Click / tap the arena', how: 'walk to that spot' },
+                { name: 'Drag (button or finger held)', how: 'keep steering while you move; a bare mouse-over does nothing' },
+                { name: 'Touch a box', how: 'catches it into the inventory' },
+            ],
+            problems: ['unsupported_browser'],
+        });
+
+        // Start the game — only with a canvas that can draw; otherwise say so
+        // instead of throwing on every frame over a blank box.
+        if (ctx) requestAnimationFrame(update);
+        else if (SDK && SDK.showProblem) SDK.showProblem('unsupported_browser', { subject: 'Dragon Tycoon',
+            detail: 'canvas.getContext("2d") returned nothing, so the arena cannot be drawn.',
+            fix: ['Turn off any extension or setting that blocks canvas drawing (anti-fingerprinting), then reload.'] });
     </script>
 </body>
 </html>
