@@ -30,5 +30,14 @@ GAME.dragon is a softapp tile in the APK:OS Launch Pad (Games → Arcade), serve
 - **Pure, tested rules** — `touches(player, box)` and `ageBoxes(list, dt)` lifted out of `detectCollisions()`/`drawBoxes()` in `index.html` (the page stays one file); `test/rules.test.js` (`node --test`, 6 cases) runs the page's inline script in a `vm` with a stub DOM and checks overlap/edge cases, the 55 px hit box, adjacent expiries and the 5.83 s life. 6/6 pass.
 - **Colours from the shared theme tokens** — `index.html` links `/FrontEnd/shared/apk-palette.css` (WEB.Frontend-Assets, foundation W09) and every page rule reads its tier-2 roles (`--surface`, `--surface-raised`, `--text`, `--text-muted`, `--border`); the local `:root` keeps only the game's own `--frame`, `--shadow`, `--play-field`. The page follows light/dark with the rest of the OS. Asserted by `test/rules.test.js` (palette linked, no literal colour in a rule, no shared role redefined). Live after `up-stack.sh WEB.Frontend-Assets` (palette and page are both in that image).
 
+## Delivered 2026-11-11 – 2026-11-12
+
+From this repository's own commits (the commit message is the record):
+
+- vendor: apk-contracts web bundle refreshed from contracts/generated/web (report.ts: LogLine + ProblemRecord, System/Problems family) (`908aeb0`)
+- vendor/apk-softapp: re-vendored — every problem card is reported through the SDK (ROAD-3695 step 2) (`15101b3`)
+- vendor: apk-contracts web bundle refreshed from contracts/generated/web (five report codes, ROAD-3695; unit-gate, ROAD-3684) (`61c6993`)
+- re-vendor apk-contracts web bundle: contracts 2.4.0 retires APK.audio/Tests/{suite} (ROAD-3729) (`0c5b5d1`)
+
 ## Releases
 - **Released `2.0.0`, tag `v2.0.0`** (2026-11-01, ROAD-3452, the owner's V2) — no SDK pin; every manifest says 2.0.0; GitHub release `v2.0.0`.
