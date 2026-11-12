@@ -4,13 +4,13 @@ Is `GAME.dragon` deployed? Written by `.apk.scripts/smoke.py` from the module's 
 
 ← [Wiki home](../README.md)
 
-**✅ PASS** — 2/2 checks, since 2026-10-30 12:51 EDT
+**❌ FAIL** — 1/2 checks, since 2026-11-12 00:16 EST
 
 | Check | Target | Result | Detail |
 |---|---|---|---|
-| pushed | [APK.softapp.GAME.dragon](https://github.com/LikeDotAudio/APK.softapp.GAME.dragon.git) | ✅ | HEAD is on origin |
+| pushed | [APK.softapp.GAME.dragon](https://github.com/LikeDotAudio/APK.softapp.GAME.dragon.git) | ❌ | 1 commit(s) not pushed |
 | web | [index.html](https://apk.audio/APK%3ASoftapps/GAMES/GAME.dragon/index.html) | ✅ | HTTP 200 |
 
 Re-run: `python3 .apk.scripts/smoke.py PODS/POD.THIN/Softapps/GAMES/GAME.dragon`
 
-<!-- smoke:sig 6b1b81dabe00 since 2026-10-30 12:51 EDT -->
+<!-- smoke:sig 334a2f428396 since 2026-11-12 00:16 EST -->

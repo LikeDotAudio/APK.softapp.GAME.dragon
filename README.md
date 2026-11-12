@@ -92,5 +92,5 @@ Known defects, present tense, in `index.html`:
 - Soft Apps golden rule 9: dark and light follow the browser; there is no high-contrast set.
 
 <!-- wiki:smoke -->
-**Smoke test** — ✅ PASS 2/2 since 2026-10-30 12:51 EDT — [results](Documentation/%F0%9F%A7%A9Manual%20and%20Artifacts/SMOKE.md)
+**Smoke test** — ❌ FAIL 1/2 since 2026-11-12 00:16 EST — [results](Documentation/%F0%9F%A7%A9Manual%20and%20Artifacts/SMOKE.md)
 <!-- /wiki:smoke -->
