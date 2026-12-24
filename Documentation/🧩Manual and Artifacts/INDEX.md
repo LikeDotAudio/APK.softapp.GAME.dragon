@@ -8,5 +8,6 @@ How to use it and how it is built.
 | Page | What |
 |---|---|
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Architecture — Dragon Tycoon |
+| [INTERFACES.md](INTERFACES.md) | APK.softapp.GAME.dragon — interfaces and deployment |
 | [SMOKE.md](SMOKE.md) | Smoke test — GAME.dragon |
 <!-- /wiki:index -->
