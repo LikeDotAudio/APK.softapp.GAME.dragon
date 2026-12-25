@@ -35,6 +35,6 @@ A box stays for about 6 seconds. The elements are Fe, Au, He, O, C and Ne.
 
 ## Limits
 
-- Nothing is saved.
+- The game saves nothing.
 - The game has no end.
 - A reload starts again.
