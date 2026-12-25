@@ -16,3 +16,15 @@ No bus topic, no request and no storage. It links `/FrontEnd/shared/apk-palette.
 ## Launcher manifest
 
 `display.json`: id `Games_Dragon`, group `Games`, sub-group `Arcade`, `kind: web`, `class: artifact`, topic `APK.audio/Gui/Display/Games_Dragon` (the window address; the page publishes nothing on it).
+
+## Other
+
+- Arena 400 by 400, player speed 240 px a second; six elements `Fe, Au, He, O, C, Ne` (`index.html:100`, `:123`, `:138`).
+- Input is `pointerdown`, and `pointermove` with a button down (`index.html:338`).
+- The score and the inventory are kept in memory only (`index.html:119`).
+
+## Audit coverage
+
+Read in full: `index.html` (without its style sheet), `display.json`, `test/rules.test.js`.
+
+Not read: the style sheet in `index.html`, the pictures, the vendored code in `vendor/`, `README.md` and the other pages in `Documentation/`.
